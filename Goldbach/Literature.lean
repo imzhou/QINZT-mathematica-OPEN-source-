@@ -1,5 +1,6 @@
 import Goldbach.Definitions
 import Goldbach.Chapter8_CharacterDecomposition
+import Goldbach.PNTEffectiveMain
 import Mathlib.Analysis.SpecialFunctions.Exp
 
 /-!
@@ -202,12 +203,13 @@ def mertensM (x : ℝ) : ℝ :=
 
 /-! ## §3.1 Prime number theorem (effective zero-free region) -/
 
-/-- Corollary 2.2 (prime number theorem): `ψ(x) = x + O(x e^{-c√log x})` etc. External. -/
-axiom pnt_effective :
+/-- Corollary 2.2 (prime number theorem): `ψ(x) = x + O(x e^{-c√log x})` etc. Proved from VK zero-free region. -/
+theorem pnt_effective :
     ∃ c : ℝ, 0 < c ∧
       BigO (fun x => chebyshevPsi x - x) (fun x => x * Real.exp (-c * Real.sqrt (Real.log x))) ∧
       BigO (fun x => chebyshevTheta x - x) (fun x => x * Real.exp (-c * Real.sqrt (Real.log x))) ∧
-      BigO (fun x => mertensM x) (fun x => x * Real.exp (-c * Real.sqrt (Real.log x)))
+      BigO (fun x => mertensM x) (fun x => x * Real.exp (-c * Real.sqrt (Real.log x))) :=
+  Goldbach.PNTEffective.pnt_effective_proved
 
 /-! ## §3.2 Third-order expansion of the PNT -/
 

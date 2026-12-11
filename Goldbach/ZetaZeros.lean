@@ -695,5 +695,38 @@ theorem zeta_zero_weight_sum_le (hRvM : ZetaZeroCountRvM) :
   rw [hK]
   exact hfinal
 
+/-- Extracted positive VK zero-free constants from `zetaZerosUpTo_VK_uniform`. -/
+noncomputable def cVK (hVK_ax : ZetaZeroVKRegion) : ℝ :=
+  Classical.choose (zetaZerosUpTo_VK_uniform hVK_ax)
+noncomputable def delta0 (hVK_ax : ZetaZeroVKRegion) : ℝ :=
+  min (1 / 2 : ℝ) (Classical.choose (Classical.choose_spec (zetaZerosUpTo_VK_uniform hVK_ax)))
+
+lemma hcVK (hVK_ax : ZetaZeroVKRegion) : 0 < cVK hVK_ax :=
+  (Classical.choose_spec (Classical.choose_spec (zetaZerosUpTo_VK_uniform hVK_ax))).1
+lemma hdelta0 (hVK_ax : ZetaZeroVKRegion) : 0 < delta0 hVK_ax :=
+  lt_min (by norm_num)
+    (Classical.choose_spec (Classical.choose_spec (zetaZerosUpTo_VK_uniform hVK_ax))).2.1
+lemma hdelta0_le_half (hVK_ax : ZetaZeroVKRegion) : delta0 hVK_ax ≤ 1 / 2 :=
+  min_le_left _ _
+lemma hVK_spec (hVK_ax : ZetaZeroVKRegion) (T : ℝ) (hT : 3 ≤ T) (ρ : ℂ)
+    (hρ : ρ ∈ zetaZerosUpTo T) :
+    ρ.re ≤ 1 - min (delta0 hVK_ax) (cVK hVK_ax / vkF T) := by
+  have hspec := (Classical.choose_spec (Classical.choose_spec (zetaZerosUpTo_VK_uniform hVK_ax))).2.2 T hT ρ hρ
+  change ρ.re ≤ 1 - min (Classical.choose (Classical.choose_spec (zetaZerosUpTo_VK_uniform hVK_ax)))
+      (cVK hVK_ax / vkF T) at hspec
+  have hle : delta0 hVK_ax ≤ Classical.choose (Classical.choose_spec (zetaZerosUpTo_VK_uniform hVK_ax)) :=
+    min_le_right _ _
+  have hmin : min (delta0 hVK_ax) (cVK hVK_ax / vkF T) ≤
+      min (Classical.choose (Classical.choose_spec (zetaZerosUpTo_VK_uniform hVK_ax))) (cVK hVK_ax / vkF T) :=
+    min_le_min_right _ hle
+  linarith
+
+/-- Half-width VK zero-free region bounds for `ζ` and `ζ'/ζ` (Titchmarsh Ch. III).
+Named `Prop` (not an axiom): proved in `Goldbach/ZetaVKBounds.lean`. -/
+def ZetaVKRegionBounds (hVK_ax : ZetaZeroVKRegion) : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ w : ℂ,
+    1 - (1 / 2 : ℝ) * min (delta0 hVK_ax) (cVK hVK_ax / vkF (|w.im| + 3)) ≤ w.re → w.re ≤ 4 → w ≠ 1 →
+    ‖riemannZeta w‖ ≤ C * (Real.log (|w.im| + 2) + 1 / ‖w - 1‖) ∧
+    ‖deriv riemannZeta w / riemannZeta w‖ ≤ C * (Real.log (|w.im| + 2) + 1 / ‖w - 1‖)
 
 end Goldbach

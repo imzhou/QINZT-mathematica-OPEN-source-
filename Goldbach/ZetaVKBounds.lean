@@ -1,6 +1,5 @@
 import Mathlib
 import Goldbach.ZetaVK
-import Goldbach.Prop181L3Asymptotics
 
 /-!
 # Phase 3: Bounds for `ζ` and `ζ'/ζ` in the half-width VK zero-free region
